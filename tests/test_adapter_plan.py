@@ -769,3 +769,20 @@ def test_steam_frame_replay_script_template_documents_pose_driver_future(tmp_pat
 
     with pytest.raises(DevkitAdapterError):
         adapter.steam_frame_replay_script_template("unknown")
+
+
+def test_shortcut_payload_includes_required_valve_keys(tmp_path: Path) -> None:
+    adapter = make_adapter(tmp_path)
+    profile = UploadProfile(
+        device=DeviceRef("frame"),
+        gameid="sample",
+        local_dir=str(tmp_path),
+        runtime=None,
+        settings={},
+    )
+
+    payload = adapter._shortcut_payload(profile, "/home/steamos/devkit-game/test")
+
+    assert payload["force_appid"] == ""
+    assert payload["lepton_args"] == ""
+    assert payload["settings"]["compat_tool"] == ""
