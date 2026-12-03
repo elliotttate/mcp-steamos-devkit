@@ -166,7 +166,7 @@ def find_layout() -> DevkitLayout:
     else:
         default_config_dir = Path(user_config_dir("steamos-devkit", appauthor=False))
         author_config_dir = Path(user_config_dir("steamos-devkit"))
-        if not (default_config_dir / "devkit_rsa").exists() and (author_config_dir / "devkit_rsa").exists():
+        if not (default_config_dir / "devkit_rsa").is_file() and (author_config_dir / "devkit_rsa").is_file():
             config_dir = author_config_dir
         else:
             config_dir = default_config_dir
