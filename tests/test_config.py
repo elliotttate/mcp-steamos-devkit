@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mcp_steamos_devkit.config import DevkitLayout
+from mcp_steamos_devkit.config import DevkitLayout, find_layout
 
 
 def test_layout_finds_installed_client_tools(tmp_path: Path) -> None:
@@ -59,3 +59,42 @@ def test_layout_finds_source_client(tmp_path: Path) -> None:
 
     assert layout.python_source_client_dir == source / "client"
     assert layout.devkit_utils_dir == source / "client" / "devkit-utils"
+
+
+def test_find_layout_falls_back_to_appauthor_config_dir_when_key_exists(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv("STEAMOS_DEVKIT_CONFIG_DIR", raising=False)
+    default_dir = tmp_path / "default"
+    author_dir = tmp_path / "author"
+    default_dir.mkdir()
+    author_dir.mkdir()
+    (author_dir / "devkit_rsa").write_text("KEY", encoding="utf-8")
+
+    def fake_user_config_dir(appname: str, appauthor: str | bool | None = None) -> str:
+        return str(default_dir if appauthor is False else author_dir)
+
+    monkeypatch.setattr("mcp_steamos_devkit.config.user_config_dir", fake_user_config_dir)
+
+    layout = find_layout()
+
+    assert layout.config_dir == author_dir
+
+
+def test_find_layout_prefers_default_config_dir_when_both_or_neither_have_key(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv("STEAMOS_DEVKIT_CONFIG_DIR", raising=False)
+    default_dir = tmp_path / "default"
+    author_dir = tmp_path / "author"
+    default_dir.mkdir()
+    author_dir.mkdir()
+
+    def fake_user_config_dir(appname: str, appauthor: str | bool | None = None) -> str:
+        return str(default_dir if appauthor is False else author_dir)
+
+    monkeypatch.setattr("mcp_steamos_devkit.config.user_config_dir", fake_user_config_dir)
+
+    # Neither has devkit_rsa -> default_dir
+    assert find_layout().config_dir == default_dir
+
+    # Both have devkit_rsa -> default_dir wins
+    (default_dir / "devkit_rsa").write_text("DEFAULT_KEY", encoding="utf-8")
+    (author_dir / "devkit_rsa").write_text("AUTHOR_KEY", encoding="utf-8")
+    assert find_layout().config_dir == default_dir

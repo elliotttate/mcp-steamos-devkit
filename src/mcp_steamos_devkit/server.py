@@ -1680,7 +1680,8 @@ def _upload_profile(**kwargs: Any) -> UploadProfile:
 
 
 def _params(values: dict[str, Any]) -> dict[str, Any]:
-    return {key: to_jsonable(value) for key, value in values.items() if key != "confirmation_token"}
+    excluded = {"confirmation_token", "adapter", "confirmations", "operations", "server", "layout", "store", "mcp"}
+    return {key: to_jsonable(value) for key, value in values.items() if key not in excluded}
 
 
 def run(transport: str = "stdio") -> None:

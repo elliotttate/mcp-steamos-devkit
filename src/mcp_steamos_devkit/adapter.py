@@ -3755,11 +3755,14 @@ print(
     def _shortcut_payload(self, profile: UploadProfile, destdir: str) -> dict[str, Any]:
         settings = dict(profile.settings)
         settings.update(self._runtime_settings(profile))
+        settings.setdefault("compat_tool", "")
         return {
             "gameid": profile.gameid,
             "directory": destdir,
             "argv": profile.argv,
             "env": profile.env,
+            "force_appid": settings.get("force_appid", ""),
+            "lepton_args": settings.get("lepton_args", ""),
             "settings": settings,
         }
 

@@ -160,12 +160,16 @@ def find_layout() -> DevkitLayout:
             user_data_dir("mcp-steamos-devkit", appauthor=False),
         )
     )
-    config_dir = Path(
-        os.environ.get(
-            "STEAMOS_DEVKIT_CONFIG_DIR",
-            user_config_dir("steamos-devkit", appauthor=False),
-        )
-    )
+    explicit_config_dir = os.environ.get("STEAMOS_DEVKIT_CONFIG_DIR")
+    if explicit_config_dir:
+        config_dir = Path(explicit_config_dir)
+    else:
+        default_config_dir = Path(user_config_dir("steamos-devkit", appauthor=False))
+        author_config_dir = Path(user_config_dir("steamos-devkit"))
+        if not (default_config_dir / "devkit_rsa").is_file() and (author_config_dir / "devkit_rsa").is_file():
+            config_dir = author_config_dir
+        else:
+            config_dir = default_config_dir
     return DevkitLayout(client_root=client_root, source_root=source_root, data_dir=data_dir, config_dir=config_dir)
 
 
